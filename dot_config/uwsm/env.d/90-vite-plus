@@ -1,0 +1,4 @@
+# Prefer Vite+ after Omarchy initialises mise for the desktop session.
+if [ -r "$HOME/.config/vite-plus/env" ]; then
+  . "$HOME/.config/vite-plus/env"
+fi

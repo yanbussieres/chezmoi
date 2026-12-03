@@ -1,3 +1,7 @@
 [doppler]
     project = "zant"
     config = "dev"
+{{ if eq (includeTemplate "is-omarchy" .) "true" }}
+[data]
+    omarchyLaptopTweaks = {{ index . "omarchyLaptopTweaks" | default false }}
+{{ end -}}

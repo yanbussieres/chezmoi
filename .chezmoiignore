@@ -5,16 +5,21 @@ README.md
 .config/hypr/**
 .config/omarchy
 .config/omarchy/**
+.config/uwsm
+.config/uwsm/**
+.config/xdg-terminals.list
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
 .zshrc
 {{ end }}
 
-# Keep display hardware and the optional overview plugin machine-local.
+# Restore this laptop's display and overview configuration only when enabled.
+{{ if not (index . "omarchyLaptopTweaks") }}
 .config/hypr/monitors.lua
 .config/hypr/hyprland.lua
 .config/hypr/overview.lua
+{{ end }}
 
 # Neovim is maintained as its own Git repository on this machine.
 .config/nvim/**
