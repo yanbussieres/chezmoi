@@ -1,0 +1,26 @@
+{{- $release := .chezmoi.osRelease | default dict -}}
+{{- $arch := and (eq .chezmoi.os "linux") (or (eq (index $release "id") "arch") (regexMatch `(^|[[:space:]])arch($|[[:space:]])` (index $release "idLike" | default ""))) -}}
+{{- if or $arch (eq .chezmoi.os "darwin") -}}
+#!/bin/sh
+set -eu
+
+{{ if eq .chezmoi.os "darwin" -}}
+if command -v brew >/dev/null 2>&1; then
+    brew_bin=brew
+elif [ -x /opt/homebrew/bin/brew ]; then
+    brew_bin=/opt/homebrew/bin/brew
+elif [ -x /usr/local/bin/brew ]; then
+    brew_bin=/usr/local/bin/brew
+else
+    printf '%s\n' 'Install Homebrew (https://brew.sh), then rerun chezmoi apply to install Yazi.' >&2
+    exit 1
+fi
+if ! "$brew_bin" list --versions yazi >/dev/null 2>&1; then
+    "$brew_bin" install yazi
+fi
+{{ else -}}
+if ! pacman -Q yazi >/dev/null 2>&1; then
+    {{ if eq (includeTemplate "is-omarchy" .) "true" }}omarchy pkg add yazi{{ else }}sudo pacman -S --needed yazi{{ end }}
+fi
+{{ end -}}
+{{- end -}}

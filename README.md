@@ -10,16 +10,18 @@ Chezmoi detects macOS by OS and current Omarchy by the packaged Bash defaults un
 
 Install chezmoi, then preview the files for this machine. A full apply installs the four Monaspace Neon NF font styles on Linux and macOS. Ghostty and Alacritty use the separately installed JetBrainsMono Nerd Font.
 
+A full apply also ensures [Yazi](https://yazi-rs.github.io/) is installed on Arch Linux (including Omarchy) and macOS. On Arch, run the first apply from a terminal so the package manager can prompt for sudo if needed. On macOS, install [Homebrew](https://brew.sh/) first. Other Linux distributions skip Yazi installation.
+
 ```sh
 chezmoi init https://github.com/yanbussieres/chezmoi.git
 chezmoi diff
 ```
 
-On an existing machine, merge or back up any dotfiles you want to keep. When the preview looks right, apply it and verify the result. A successful verification exits silently.
+On an existing machine, merge or back up any dotfiles you want to keep. When the preview looks right, apply it and verify the managed files. Exclude scripts from verification because the Yazi check is scheduled on every apply. A successful verification exits silently.
 
 ```sh
 chezmoi apply
-chezmoi verify
+chezmoi verify --exclude scripts
 ```
 
 Keep machine-specific shell overrides in `~/.bashrc.local` or `~/.zshrc.local`. Chezmoi ignores both files.
