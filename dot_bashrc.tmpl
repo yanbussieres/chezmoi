@@ -1,19 +1,26 @@
-# If not running interactively, don't do anything (leave this at the top of this file)
-# [[ $- != *i* ]] && return
-
-{{ if eq .chezmoi.os "linux" -}}
-# All the default Omarchy aliases and functions
-# (don't mess with these directly, just overwrite them here!)
-source ~/.local/share/omarchy/default/bash/rc
+{{ if eq (includeTemplate "is-omarchy" .) "true" -}}
+# Omarchy's environment is needed in non-interactive Bash too.
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 {{ end -}}
 
-# Add your own exports, aliases, and functions here.
-#
-# Make an alias for invoking commands you use constantly
-# alias p='python'
+if [[ $- != *i* ]]; then
+  [[ -r "$HOME/.config/vite-plus/env" ]] && source "$HOME/.config/vite-plus/env"
+  return
+fi
 
-# mise: activate runtime version manager
-eval "$(mise activate bash)"
+{{ if eq (includeTemplate "is-omarchy" .) "true" -}}
+source "${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/rc"
+{{ else -}}
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate bash)"
+fi
+if [[ ${TERM:-dumb} != dumb ]] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi
+{{ end -}}
 
-# Machine-local overrides (not tracked by chezmoi)
-[[ -f ~/.bashrc.local ]] && source ~/.bashrc.local
+[[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
+[[ -r "$HOME/.config/vite-plus/env" ]] && source "$HOME/.config/vite-plus/env"
+
+# Machine-local overrides (not tracked by chezmoi).
+[[ -r "$HOME/.bashrc.local" ]] && source "$HOME/.bashrc.local"

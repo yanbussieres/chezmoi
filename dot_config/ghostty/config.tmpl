@@ -1,6 +1,6 @@
-{{ if eq .chezmoi.os "linux" -}}
-# Dynamic theme colors
-config-file = ?"~/.config/omarchy/current/theme/ghostty.conf"
+{{ if eq (includeTemplate "is-omarchy" .) "true" -}}
+# Dynamic Omarchy theme colors
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
 {{ end -}}
 
 # Font
@@ -27,8 +27,13 @@ cursor-style-blink = false
 shell-integration-features = no-cursor,ssh-env
 
 # Keyboard bindings
+{{ if eq .chezmoi.os "linux" -}}
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
+{{ end -}}
+# Send distinct CSI-u sequences so TUIs can distinguish these from Enter.
+keybind = shift+enter=csi:13;2u
+keybind = alt+shift+enter=csi:13;4u
 keybind = super+control+shift+alt+arrow_down=resize_split:down,100
 keybind = super+control+shift+alt+arrow_up=resize_split:up,100
 keybind = super+control+shift+alt+arrow_left=resize_split:left,100
@@ -36,7 +41,7 @@ keybind = super+control+shift+alt+arrow_right=resize_split:right,100
 
 # Slowdown mouse scrolling
 mouse-scroll-multiplier = 0.95
-{{ if eq .chezmoi.os "linux" }}
+{{ if eq (includeTemplate "is-omarchy" .) "true" }}
 # Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
 async-backend = epoll
 {{ end -}}

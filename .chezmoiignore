@@ -1,14 +1,20 @@
-{{ if ne .chezmoi.os "linux" }}
+README.md
+
+{{ if ne (includeTemplate "is-omarchy" .) "true" }}
+.config/hypr
 .config/hypr/**
-.config/waybar/**
+.config/omarchy
 .config/omarchy/**
-.config/mako/**
-.config/walker/**
-.config/uwsm/**
-.config/wiremix/**
-.config/swayosd/**
-.config/environment.d/**
 {{ end }}
+
+{{ if ne .chezmoi.os "darwin" }}
+.zshrc
+{{ end }}
+
+# Keep display hardware and the optional overview plugin machine-local.
+.config/hypr/monitors.lua
+.config/hypr/hyprland.lua
+.config/hypr/overview.lua
 
 # Neovim is maintained as its own Git repository on this machine.
 .config/nvim/**
