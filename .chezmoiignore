@@ -1,6 +1,10 @@
 README.md
+.bashrc.local
+.zshrc.local
 
 {{ if ne (includeTemplate "is-omarchy" .) "true" }}
+.config/foot
+.config/foot/**
 .config/hypr
 .config/hypr/**
 .config/omarchy
@@ -12,6 +16,7 @@ README.md
 
 {{ if ne .chezmoi.os "darwin" }}
 .zshrc
+Library
 {{ end }}
 
 # Restore this laptop's display and overview configuration only when enabled.
@@ -20,9 +25,6 @@ README.md
 .config/hypr/hyprland.lua
 .config/hypr/overview.lua
 {{ end }}
-
-# Neovim is maintained as its own Git repository on this machine.
-.config/nvim/**
 
 # Omarchy-managed and generated state must never be managed by chezmoi.
 .local/share/omarchy/**

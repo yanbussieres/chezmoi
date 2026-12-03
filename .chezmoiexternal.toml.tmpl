@@ -1,0 +1,21 @@
+{{- if or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") -}}
+{{- $mac := eq .chezmoi.os "darwin" -}}
+{{- $dir := ternary "Library/Fonts" ".local/share/fonts/monaspace-neon-nf" $mac -}}
+{{- /* GitHub Next Monaspace v1.400. */ -}}
+{{- $base := "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070" -}}
+{{- $styles := dict
+    "Regular"    "1a9a8ba1c70fb5951168fcfe25a8f9acc92ca558ba0b6bc2e919d388740b32fb"
+    "Italic"     "9fbb4160c1462f13596fddb2fea7e0ed9000017229cad7c54072c0244202dbae"
+    "Bold"       "3661738d18771be5656964c4e7a098d55c9944ca2e76d3a415f15cbfc105bdbd"
+    "BoldItalic" "4d74316b35906af8936e889398111167f667456bbc62f5370faf28b4b7abfc00" -}}
+{{- range $style, $sha256 := $styles }}
+["{{ $dir }}/MonaspaceNeonNF-{{ $style }}.otf"]
+    type = "file"
+    url = "{{ $base }}/fonts/NerdFonts/Monaspace%20Neon/MonaspaceNeonNF-{{ $style }}.otf"
+    checksum.sha256 = "{{ $sha256 }}"
+{{ end }}
+["{{ $dir }}/{{ ternary "MonaspaceNeonNF-LICENSE.txt" "LICENSE" $mac }}"]
+    type = "file"
+    url = "{{ $base }}/LICENSE"
+    checksum.sha256 = "0e84e5f7dd6f05e74a00f2fb828ca43e489d954f5509ff0fa439ea18c0d35fe9"
+{{ end -}}
