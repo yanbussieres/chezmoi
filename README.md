@@ -36,12 +36,60 @@ The overview requires a locally built plugin. For the recorded `hyprland 0.56.2-
 
 ## Neovim 0.12+
 
-`~/.config/nvim` uses Neovim’s native `vim.pack` and builds on [nvim12](https://github.com/yanbussieres/nvim12). Install Neovim 0.12+, Git, a C compiler, and the `tree-sitter` CLI. If replacing an older config, move it aside before applying. The first launch installs the revisions from `nvim-pack-lock.json` and builds the configured Tree-sitter parsers.
+`dot_config/nvim` is the canonical Neovim configuration, managed by chezmoi.
+It imports `yanbussieres/nvim` at `708893f8ba47b91a8db46e9c522d19c43fc11cd3`
+and preserves the Mac's previously uncommitted search, appearance, and navigation
+changes. The previous chezmoi configuration remains in Git history at `f17db9d`.
+The standalone `nvim`, `nvim11`, and `nvim12` repositories are retired archives;
+make future editor changes here.
 
-Oxocarbon follows light and dark terminal backgrounds. When you return to Neovim after changing your terminal theme, it asks the terminal for the new background. Omarchy’s Foot terminal uses Monaspace Neon NF at 9 pt, and Neovim GUI clients that support `guifont` use it at 11 pt. Open a new Foot window to pick up the font. [Monaspace Neon NF](https://github.com/githubnext/monaspace/tree/v1.400/fonts/NerdFonts/Monaspace%20Neon)
+Install Neovim 0.12+, Git, Make, a C compiler, the `tree-sitter` CLI, and Vite+.
+On macOS, optional non-web tools are available with
+`brew install stylua lua-language-server taplo marksman ripgrep`.
+Install JS/TS language servers through Vite+:
 
-- **Inspect** active plugins with `:lua =vim.pack.get(nil, { info = false })`.
-- **Update** with `:lua vim.pack.update()`. Review the proposed revisions, use `:write` to accept them, and restart Neovim. Save the new pins with `chezmoi re-add ~/.config/nvim/nvim-pack-lock.json` and commit the revised lockfile.
-- **Restore** the editor on another machine with `chezmoi apply --parent-dirs ~/.config/nvim` after updating the source. Restart Neovim to install missing plugins. To align existing checkouts, run `:lua vim.pack.update(nil, { target = 'lockfile' })`, review, and use `:write`.
+```sh
+vp add -g @typescript/native-preview @tailwindcss/language-server vscode-langservers-extracted
+```
 
-With Vite+ installed, run `vp add -g @typescript/native-preview` for the `tsgo` language server, or install it per project with `vp add -D @typescript/native-preview`. Neovim uses native LSP completion and navigation for JS, JSX, TS and TSX. React projects still supply their own dependencies and types. In web projects, saving runs `vp fmt` and publishes `vp lint` diagnostics. Use `<leader>cf` to format manually, `:VpLint` to lint the saved file again, and `:VpCheck` for a project-wide check.
+The native `vim.pack` manager installs plugins from `nvim-pack-lock.json`.
+The native `vim.lsp` client connects directly to TypeScript's `tsgo`,
+`vp lint --lsp` (Oxlint), and `vp fmt --lsp` (Oxfmt). No separate package or
+language-server installer is used inside Neovim. Existing editing plugins,
+Cyberdream, search keymaps, and Markdown actions are retained. Cyberdream follows
+macOS appearance or the terminal background on Linux.
+
+Run `vp install` in each web project first. Neovim uses that project's Vite+
+version and its `vite.config.*` lint and fmt settings. Formatting runs on save;
+Oxlint publishes diagnostics while editing, alongside TypeScript diagnostics.
+Project-local `tsgo` takes precedence over the global installation. Optional
+non-web language servers are enabled only when installed.
+
+| Neovim command | Action |
+| --- | --- |
+| `:Vp check` / `:VpCheck` | Project format, lint, and type checks |
+| `:Vpr <task>` | Project script or Vite Task |
+| `:Vpx ./script.ts` | Run a TypeScript or JavaScript script |
+| `:Vp test` / `:Vp build` | Built-in Vite+ commands |
+| `<leader>ff` / `<leader>cf` | Format the buffer |
+| `gra` | Native LSP code actions, including Oxlint fixes |
+
+Terminals use the current file's nearest Vite config, then its workspace or
+package root. Commands take separate arguments rather than shell expressions.
+For scripts with shell syntax, put the command in the project's task configuration.
+
+Back up an existing standalone config before the first apply. On the Mac migrated
+on 2026-12-04, snapshots and the original Git checkout are under
+`~/.local/state/nvim-archive/20261204-101956/`.
+
+```sh
+chezmoi apply --exclude scripts --parent-dirs ~/.config/nvim
+chezmoi verify --exclude scripts ~/.config/nvim
+```
+
+Update plugins with `:lua vim.pack.update()`, review and accept the revisions,
+then restart. Save changed pins with
+`chezmoi re-add ~/.config/nvim/nvim-pack-lock.json` and commit them here.
+On another machine, pull chezmoi and apply Neovim. To align already installed
+packages to the lockfile, use
+`:lua vim.pack.update(nil, { target = 'lockfile' })`, review, and accept.

@@ -1,0 +1,1 @@
+Historical documentation and release configuration imported from yanbussieres/nvim at 708893f8ba47b91a8db46e9c522d19c43fc11cd3. Retained for reference; excluded from chezmoi deployment. Current editor instructions are in dot_config/nvim/CLAUDE.md and the repository README.
